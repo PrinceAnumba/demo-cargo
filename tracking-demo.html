@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipment tracking demo</title>
+<meta name="claude:search" content="A working demo of a premium shipment tracking system for an air and sea cargo company. Customers enter a tracking number to see live status, a route map, a progress stepper and a full timeline; an admin dashboard lets staff create shipments and post status updates. Polished logistics-portal design that works on phone and desktop. Also known as a cargo tracker or parcel tracking portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f7,#0a131a);--card:light-dark(#ffffff,#111e27);--soft:light-dark(#f7f9fa,#162631);--ink:light-dark(#0e1b23,#eaf1f5);--mute:light-dark(#5a6a74,#95a7b2);--line:light-dark(#e2e7eb,#1f3140);--deep:#0a2a3a;--deep2:#0f3a50;--acc:#e8452c;--accs:light-dark(#fdeae6,#3a1a14);--ok:light-dark(#148552,#4fd192);--oks:light-dark(#e3f5ec,#123526);--warn:light-dark(#b26a00,#f2b34a);--warns:light-dark(#fdf1dc,#3a2a10);--blue:light-dark(#1f64c8,#6aa6ff);--blues:light-dark(#e6effb,#142a47);--sh:0 1px 2px rgba(10,30,45,.06),0 8px 28px rgba(10,30,45,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 18px;font-weight:700;transition:transform .15s,background .15s,box-shadow .15s}
+button:active{transform:scale(.98)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh)}
+.btn{background:var(--acc);color:#fff;box-shadow:0 6px 18px rgba(232,69,44,.35)}
+.btn:hover{background:#d33a22}
+.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.c0,.c1{background:var(--blues);color:var(--blue)}.c2,.c3{background:var(--warns);color:var(--warn)}.c4{background:var(--accs);color:var(--acc)}.c5{background:var(--oks);color:var(--ok)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.demo{background:#071d29;color:#b8ccd6;font-size:13px;text-align:center;padding:7px 14px}
+header{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid rgba(255,255,255,.08)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{font-weight:800;font-size:19px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.brand small{display:block;font-size:11px;font-weight:600;color:#8fb0c0;letter-spacing:.02em}
+nav{display:flex;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:14px}
+nav a{color:#cfe0e8;text-decoration:none;padding:0 14px;border-radius:10px;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;gap:7px}
+nav a[aria-current]{background:#fff;color:var(--deep)}
+@media(max-width:560px){.brand small{display:none}nav a{padding:0 11px;font-size:14px}nav a svg{display:none}}
+</style>
+<div class="demo">Demo with sample shipments. The final system will carry the client's own brand.</div>
+<header>
+  <div class="wrap">
+    <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#e8452c"/><path d="M8 21h20l-3.5 6h-13z" fill="#fff"/><rect x="11" y="11" width="6" height="8" rx="1" fill="#fff"/><rect x="19" y="8" width="6" height="11" rx="1" fill="#fff" opacity=".8"/></svg><span>Demo Cargo<small>AIR &amp; SEA FREIGHT</small></span></div>
+    <nav><a href="#track" id="nt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Track</a><a href="#admin" id="na"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Admin</a></nav>
+  </div>
+</header>
+
+<style>
+.hero{background:radial-gradient(1200px 500px at 85% -10%,#15506b 0%,transparent 60%),var(--deep);color:#fff;padding:46px 0 110px;position:relative;overflow:hidden}
+.hero .globe{position:absolute;right:-120px;top:-40px;width:620px;max-width:none;opacity:.55;pointer-events:none}
+@media(max-width:800px){.hero .globe{right:-260px;opacity:.3}}
+.hero .wrap{position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:#cfe0e8}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:#4fd192;box-shadow:0 0 0 4px rgba(79,209,146,.2)}
+.hero h1{font-size:clamp(34px,6.2vw,56px);max-width:13ch;margin-top:16px}
+.hero p{color:#b8ccd6;max-width:46ch;margin:14px 0 0;font-size:17px}
+.sbox{margin-top:-74px;position:relative;z-index:2}
+.sbox .card{padding:22px}
+form.search{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;transition:border-color .15s}
+.field:focus-within{border-color:var(--acc)}
+.field input{flex:1;border:0;background:transparent;min-height:56px;outline:none;text-transform:uppercase;font-weight:600;letter-spacing:.02em}
+.field input::placeholder{text-transform:none;font-weight:500;letter-spacing:0;color:var(--mute)}
+form.search .btn{min-height:58px;padding:0 28px;font-size:17px;flex:0 0 auto}
+@media(max-width:520px){form.search .btn{flex:1 1 100%}}
+.samples{margin-top:14px;font-size:14px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.samples button{min-height:36px;padding:0 12px;font-size:13px;font-weight:700;background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:10px;display:inline-flex;align-items:center;gap:6px}
+.samples button:hover{border-color:var(--acc)}
+</style>
+<section id="track-view">
+  <div class="hero">
+    <svg class="globe" viewBox="0 0 600 600" aria-hidden="true"><defs><radialGradient id="gg" cx="40%" cy="35%"><stop offset="0" stop-color="#1c6688"/><stop offset="1" stop-color="#0a2a3a"/></radialGradient></defs><circle cx="300" cy="300" r="250" fill="url(#gg)" stroke="#2b7ea3" stroke-width="1"/><g fill="none" stroke="#3a8fb5" stroke-width=".8" opacity=".6"><ellipse cx="300" cy="300" rx="250" ry="90"/><ellipse cx="300" cy="300" rx="250" ry="170"/><ellipse cx="300" cy="300" rx="90" ry="250"/><ellipse cx="300" cy="300" rx="170" ry="250"/><path d="M50 300h500M300 50v500"/></g><path d="M170 380 Q300 120 450 240" fill="none" stroke="#e8452c" stroke-width="3" stroke-dasharray="7 7"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.2s" repeatCount="indefinite"/></path><circle cx="170" cy="380" r="7" fill="#fff"/><circle cx="170" cy="380" r="14" fill="none" stroke="#fff" opacity=".4"/><circle cx="450" cy="240" r="7" fill="#e8452c"/><circle cx="450" cy="240" r="16" fill="none" stroke="#e8452c" opacity=".5"><animate attributeName="r" from="8" to="24" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" from=".7" to="0" dur="1.8s" repeatCount="indefinite"/></circle></svg>
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Live shipment tracking</span>
+      <h1>Track your cargo, every step of the way</h1>
+      <p>Real-time status for air and sea shipments, from pickup to final delivery.</p>
+    </div>
+  </div>
+  <div class="wrap sbox">
+    <div class="card">
+      <form class="search" id="sf">
+        <label class="field"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Enter tracking number" aria-label="Tracking number" autocomplete="off"></label>
+        <button class="btn" type="submit">Track shipment</button>
+      </form>
+      <div class="samples">Sample numbers: <span id="sampleBtns" style="display:contents"></span></div>
+    </div>
+  </div>
+
+<style>
+.result{padding:24px 0 70px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.sum{padding:24px;overflow:hidden}
+.rhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.tn{font-size:13px;color:var(--mute);font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.copy{min-height:30px;padding:0 10px;font-size:12px;border-radius:8px;background:var(--soft);border:1px solid var(--line)}
+.rhead h2{font-size:clamp(28px,4.2vw,40px);margin-top:6px}
+.eta{text-align:end}
+.eta small{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.eta b{font-size:20px}
+@media(max-width:520px){.eta{text-align:start}}
+.rmap{margin:22px -24px 0;background:linear-gradient(180deg,var(--soft),var(--card));border-block:1px solid var(--line);position:relative}
+.rmap svg{display:block;width:100%;height:170px}
+.ends{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 24px 16px;margin-top:-12px;position:relative}
+.ends div{font-weight:800;font-size:17px;line-height:1.2}
+.ends small{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:3px;text-transform:none}
+.ends div:last-child{text-align:end}
+.stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:24px 0 4px;position:relative}
+.stepper .st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;font-size:12px;font-weight:600;color:var(--mute)}
+.stepper .st::before{content:"";position:absolute;top:19px;right:50%;width:100%;height:3px;background:var(--line);z-index:0}
+.stepper .st:first-child::before{display:none}
+.stepper .st.done::before,.stepper .st.cur::before{background:var(--acc)}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);position:relative;z-index:1;color:var(--mute)}
+.st.done .dot{background:var(--acc);border-color:var(--acc);color:#fff}
+.st.cur .dot{background:var(--card);border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 6px var(--accs)}
+.st.cur{color:var(--ink)}
+@media(max-width:600px){.stepper .st span{display:none}.dot{width:34px;height:34px}.stepper .st::before{top:16px}}
+.curlbl{display:none;text-align:center;font-size:14px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){.curlbl{display:block}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:22px}
+.facts div{background:var(--card);padding:14px 16px;font-size:12px;font-weight:600;color:var(--mute)}
+.facts b{display:block;font-size:15px;color:var(--ink);margin-top:3px;font-weight:700;overflow-wrap:anywhere}
+.hist{padding:24px}
+.hist h3{font-size:19px;margin-bottom:18px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;position:relative;padding-bottom:20px}
+.tl li::before{content:"";position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:2px solid var(--line);color:var(--mute)}
+.tl li:first-child .b{background:var(--acc);border-color:var(--acc);color:#fff}
+.tl .what{font-weight:800;font-size:15px}
+.tl .where{font-size:14px;margin-top:1px}
+.tl .note{font-size:14px;color:var(--mute)}
+.tl .when{font-size:12px;color:var(--mute);font-weight:600;margin-top:4px}
+.empty{color:var(--mute);text-align:center;padding:40px 16px}
+.empty svg{color:var(--line);margin-bottom:10px}
+.fade{animation:fd .35s ease both}@keyframes fd{from{opacity:0;transform:translateY(8px)}}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.help .card{padding:20px}
+.help b{display:block;font-size:16px;margin:10px 0 4px}
+.help p{margin:0;color:var(--mute);font-size:14px}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--accs);color:var(--acc)}
+</style>
+  <div class="result wrap" id="result"></div>
+</section>
+
+<style>
+#admin-view{padding:30px 0 70px}
+.ahead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.ahead h2{font-size:clamp(28px,4.5vw,38px)}
+.ahead p{margin:6px 0 0;color:var(--mute);max-width:56ch}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:18px}
+.kpi small{font-size:13px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:8px}
+.kpi b{display:block;font-size:32px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.agrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.panel{padding:20px}
+.panel h3{font-size:18px}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px}
+.tabs button{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px;background:var(--soft);border:1px solid var(--line);flex:none}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.srch{display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:12px}
+.srch input{border:0;background:transparent;min-height:44px;flex:1;outline:none}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--line);padding:12px;height:auto;border-radius:14px;font-weight:500}
+.row:hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.row.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--accs)}
+.row .m{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+.row b{display:block;font-size:14px}
+.row small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.row{grid-template-columns:36px minmax(0,1fr)}.row .chip{grid-column:2;justify-self:start}}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.in,select.in,textarea.in{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);outline:none}
+.in:focus{border-color:var(--acc);background:var(--card)}
+textarea.in{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.full{width:100%;margin-top:16px}
+.dsum{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 4px;font-size:14px}
+.dsum .r{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.dsum .r span:first-child{color:var(--mute)}
+.dsum .r span:last-child{font-weight:700;text-align:end}
+.placeholder{color:var(--mute);text-align:center;padding:30px 10px}
+.ov{position:fixed;inset:0;background:rgba(5,15,22,.55);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.ov.open{display:flex}
+@media(min-width:700px){.ov{align-items:center}}
+.modal{width:min(560px,100%);max-height:92vh;overflow:auto;padding:22px;animation:fd .25s ease both}
+.mtop{display:flex;justify-content:space-between;align-items:center}
+.x{min-height:40px;width:40px;padding:0;background:var(--soft);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:13px 18px;border-radius:14px;width:max-content;max-width:min(92vw,460px);font-size:14px;font-weight:600;display:none;z-index:30;box-shadow:var(--sh);gap:10px;align-items:center}
+</style>
+<section id="admin-view" hidden>
+  <div class="wrap">
+    <div class="ahead">
+      <div><h2>Operations dashboard</h2><p>Create shipments and post status updates. Customers see every update on the tracking page instantly.</p></div>
+      <div class="acts"><button class="ghost" id="reset">Reset demo</button><button class="btn" id="newBtn">+ New shipment</button></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="agrid">
+      <div class="card panel">
+        <div class="ptop"><h3>Shipments</h3></div>
+        <div class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="filter" placeholder="Search number, customer or city" aria-label="Search shipments"></div>
+        <div class="tabs" id="tabs"></div>
+        <div class="list" id="list"></div>
+      </div>
+      <div class="card panel" id="upd"></div>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="card modal">
+    <div class="mtop"><h3 id="mt">New shipment</h3><button class="x" id="mx" aria-label="Close">✕</button></div>
+    <form id="cf">
+      <div class="two"><div><label for="cSender">Sender</label><input class="in" id="cSender" required></div><div><label for="cRecv">Receiver</label><input class="in" id="cRecv" required></div></div>
+      <div class="two"><div><label for="cFrom">Origin</label><input class="in" id="cFrom" required placeholder="Guangzhou, China"></div><div><label for="cTo">Destination</label><input class="in" id="cTo" required placeholder="Tema, Ghana"></div></div>
+      <div class="two"><div><label for="cMode">Mode</label><select class="in" id="cMode"><option>Sea</option><option>Air</option></select></div><div><label for="cWt">Weight (kg)</label><input class="in" id="cWt" type="number" min="1" required></div></div>
+      <label for="cEmail">Customer email for notifications</label><input class="in" id="cEmail" type="email" required>
+      <button class="btn full" type="submit">Create shipment</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const STEPS=['Received','In transit','Arrived at port','Customs clearance','Out for delivery','Delivered'];
+const IC=[
+ '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+ '<path d="M2 17h20l-3 4H5z"/><path d="M6 17V9h6v8M12 17V6h6v11"/>',
+ '<path d="M4 21V10l8-6 8 6v11"/><path d="M9 21v-6h6v6"/>',
+ '<path d="M9 12l2 2 4-4"/><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ '<path d="M1 6h13v10H1zM14 10h4l4 4v2h-8z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>',
+ '<path d="M5 12l5 5L20 7"/>'];
+const svg=(i,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[i]}</svg>`;
+const PLANE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>';
+const SHIP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.4 17.8 21 12H3l1.6 5.8M12 12V3l7 5v4"/></svg>';
+const KEY='dc-demo-v2';
+const seed=()=>[
+ {id:'DC-SEA-881204',mode:'Sea',from:'Shanghai, China',to:'Tema, Ghana',sender:'Yiwu Home Goods Co.',recv:'Kwame Mensah',wt:2400,email:'kwame@example.com',ref:'Container MSCU 482913',eta:'2027-01-20',ups:[
+  {s:0,loc:'Shanghai warehouse',note:'Cargo received and inspected',t:'2026-12-08T10:15'},
+  {s:1,loc:'Port of Shanghai',note:'Loaded on vessel MSC Aurora',t:'2026-12-12T16:40'},
+  {s:1,loc:'Port Louis, Mauritius',note:'Vessel in transit, on schedule',t:'2026-12-27T08:00'}]},
+ {id:'DC-AIR-240118',mode:'Air',from:'Guangzhou, China',to:'Accra, Ghana',sender:'Canton Electronics Ltd',recv:'Ama Boateng',wt:85,email:'ama@example.com',ref:'AWB 071-48392015',eta:'2026-12-30',ups:[
+  {s:0,loc:'Guangzhou cargo office',note:'Package received, 4 cartons',t:'2026-12-20T09:30'},
+  {s:1,loc:'Guangzhou Baiyun Airport',note:'Departed on flight ET 607',t:'2026-12-22T01:10'},
+  {s:2,loc:'Kotoka Intl Airport, Accra',note:'Arrived at destination airport',t:'2026-12-23T14:20'},
+  {s:3,loc:'Kotoka Intl Airport, Accra',note:'Customs cleared, duties paid',t:'2026-12-26T11:05'},
+  {s:4,loc:'Accra',note:'With delivery driver',t:'2026-12-29T08:45'},
+  {s:5,loc:'East Legon, Accra',note:'Delivered, signed by A. Boateng',t:'2026-12-29T13:12'}]},
+ {id:'DC-SEA-552907',mode:'Sea',from:'Hamburg, Germany',to:'Tema, Ghana',sender:'Nordtec Machinery GmbH',recv:'Osei Construction',wt:6800,email:'ops@example.com',ref:'Container HLXU 771045',eta:'2027-01-05',ups:[
+  {s:0,loc:'Hamburg depot',note:'Machinery received',t:'2026-12-01T12:00'},
+  {s:1,loc:'Port of Hamburg',note:'Vessel departed',t:'2026-12-04T18:30'},
+  {s:2,loc:'Tema Port',note:'Vessel berthed, container discharged',t:'2026-12-28T07:20'},
+  {s:3,loc:'Tema Port',note:'Documents submitted to customs',t:'2026-12-30T10:00'}]},
+ {id:'DC-AIR-309551',mode:'Air',from:'Dubai, UAE',to:'Kumasi, Ghana',sender:'Gulf Auto Parts LLC',recv:'Yaw Asante',wt:140,email:'yaw@example.com',ref:'AWB 176-22019384',eta:'2027-01-04',ups:[
+  {s:0,loc:'Dubai cargo village',note:'Shipment received',t:'2026-12-30T15:00'}]}
+];
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(data))data=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const fmt=t=>{const d=new Date(t);return isNaN(d)?t:d.toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const fmtD=t=>{const [y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+const cur=sh=>sh.ups.length?Math.max(...sh.ups.map(u=>u.s)):0;
+const sorted=sh=>[...sh.ups].sort((a,b)=>b.t.localeCompare(a.t));
+const p2=n=>String(n).padStart(2,'0');
+const nowLocal=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const chip=s=>`<span class="chip c${s}">${STEPS[s]}</span>`;
+let toastT;
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',4500)};
+
+function renderSamples(){
+  $('sampleBtns').innerHTML=data.slice(0,3).map(s=>`<button type="button" data-id="${esc(s.id)}">${s.mode==='Air'?'✈':'⛴'} ${esc(s.id)}</button>`).join('');
+}
+function helpCards(){
+  return `<div class="help fade">${[
+   [0,'Where do I find my number?','Your tracking number is on your receipt and in the confirmation email we send when your cargo is received.'],
+   [3,'Customs updates','See when your cargo arrives at port and when it clears customs, so you know when to expect delivery.'],
+   [5,'Automatic alerts','We email you every time your shipment status changes. No need to keep checking.']
+  ].map(([i,t,d])=>`<div class="card"><div class="ic">${svg(i,20)}</div><b>${t}</b><p>${d}</p></div>`).join('')}</div>`;
+}
+function show(id){
+  const r=$('result');
+  if(!id.trim()){r.innerHTML=helpCards();return}
+  const sh=data.find(s=>s.id===id.trim().toUpperCase());
+  if(!sh){r.innerHTML=`<div class="card empty fade"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg><div style="font-weight:800;color:var(--ink);font-size:18px">No shipment found</div><div>We couldn't find <b>${esc(id.toUpperCase())}</b>. Please check the number and try again.</div></div>`;return}
+  const c=cur(sh),done=c===5,last=sorted(sh)[0];
+  r.innerHTML=`<div class="rgrid fade">
+   <div class="card sum">
+    <div class="rhead">
+     <div><div class="tn">${sh.mode==='Air'?'Air freight':'Sea freight'} · ${esc(sh.id)} <button class="copy" type="button" id="cp">Copy</button></div><h2>${esc(STEPS[c])}</h2><div style="margin-top:8px">${chip(c)}</div></div>
+     <div class="eta"><small>${done?'Delivered on':'Estimated delivery'}</small><b>${done?esc(fmt(last.t)):esc(fmtD(sh.eta))}</b></div>
+    </div>
+    <div class="rmap"><svg id="rsvg" aria-hidden="true"></svg></div>
+    <div class="ends"><div><small>From</small>${esc(sh.from)}</div><div><small>To</small>${esc(sh.to)}</div></div>
+    <div class="stepper">${STEPS.map((s,i)=>`<div class="st ${i<c||done?'done':i===c?'cur':''}"><div class="dot">${svg(i,17)}</div><span>${s}</span></div>`).join('')}</div>
+    <div class="curlbl">Step ${c+1} of 6 · <b style="color:var(--ink)">${STEPS[c]}</b></div>
+    <div class="facts"><div>Receiver<b>${esc(sh.recv)}</b></div><div>Sender<b>${esc(sh.sender)}</b></div><div>Weight<b>${esc(Number(sh.wt).toLocaleString())} kg</b></div><div>Reference<b>${esc(sh.ref||'—')}</b></div></div>
+   </div>
+   <div class="card hist"><h3>Shipment history</h3>
+    <ul class="tl">${sorted(sh).map(u=>`<li><div class="b">${svg(u.s,14)}</div><div><div class="what">${esc(STEPS[u.s])}</div><div class="where">${esc(u.loc)}</div>${u.note?`<div class="note">${esc(u.note)}</div>`:''}<div class="when">${esc(fmt(u.t))}</div></div></li>`).join('')}</ul>
+   </div></div>`;
+  drawRoute(sh,c);
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(sh.id);toast('Tracking number copied')}catch(e){toast(sh.id)}};
+}
+function drawRoute(sh,c){
+  const el=$('rsvg');if(!el)return;
+  const draw=()=>{
+    const w=el.clientWidth||600,h=170,x1=42,x2=w-42,y=120,cy=sh.mode==='Air'?18:60;
+    const d=`M${x1} ${y} Q${w/2} ${cy} ${x2} ${y}`;
+    const frac=c===5?1:[0.04,0.45,0.8,0.86,0.93,1][c];
+    el.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    el.innerHTML=`<defs><pattern id="gp" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="var(--line)"/></pattern></defs><rect width="${w}" height="${h}" fill="url(#gp)"/>
+     <path d="${d}" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+     <path id="rp" d="${d}" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round"/>
+     <circle cx="${x1}" cy="${y}" r="8" fill="var(--ink)"/><circle cx="${x2}" cy="${y}" r="8" fill="${c===5?'var(--ok)':'var(--card)'}" stroke="${c===5?'var(--ok)':'var(--ink)'}" stroke-width="3"/>
+     <g id="veh"><circle r="19" fill="var(--acc)"/><circle r="27" fill="var(--acc)" opacity=".18"/><g transform="translate(-10 -10)" style="color:#fff">${sh.mode==='Air'?PLANE:SHIP}</g></g>`;
+    const rp=el.querySelector('#rp'),L=rp.getTotalLength();
+    rp.setAttribute('stroke-dasharray',`${L*frac} ${L}`);
+    const pt=rp.getPointAtLength(L*frac);
+    el.querySelector('#veh').setAttribute('transform',`translate(${pt.x} ${pt.y})`);
+  };
+  draw();
+  if(window.routeRO)window.routeRO.disconnect();
+  window.routeRO=new ResizeObserver(draw);window.routeRO.observe(el);
+}
+
+let sel=null,tab='all';
+const TABS=[['all','All'],['transit','In transit'],['customs','At port / customs'],['delivery','Out for delivery'],['done','Delivered']];
+const inTab=s=>{const c=cur(s);return tab==='all'||(tab==='transit'&&c<=1)||(tab==='customs'&&(c===2||c===3))||(tab==='delivery'&&c===4)||(tab==='done'&&c===5)};
+function renderKpis(){
+  const n=f=>data.filter(f).length;
+  const k=[['Active shipments',n(s=>cur(s)<5),1],['In transit',n(s=>cur(s)<=1),1],['Port & customs',n(s=>[2,3].includes(cur(s))),3],['Delivered',n(s=>cur(s)===5),5]];
+  $('kpis').innerHTML=k.map(([l,v,i])=>`<div class="card kpi"><small><span class="c${i}" style="padding:5px;border-radius:8px;display:inline-grid">${svg(i,14)}</span>${l}</small><b>${v}</b></div>`).join('');
+}
+function renderTabs(){$('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}
+function renderList(){
+  const f=$('filter').value.trim().toLowerCase();
+  const rows=data.filter(s=>inTab(s)&&(!f||[s.id,s.recv,s.sender,s.from,s.to].join(' ').toLowerCase().includes(f)));
+  $('list').innerHTML=rows.map(s=>`<button class="row ${s.id===sel?'sel':''}" data-id="${esc(s.id)}"><span class="m">${s.mode==='Air'?PLANE:SHIP}</span><span><b>${esc(s.id)}</b><small>${esc(s.recv)} · ${esc(s.from.split(',')[0])} → ${esc(s.to.split(',')[0])}</small></span>${chip(cur(s))}</button>`).join('')||'<div class="placeholder">No shipments match.</div>';
+}
+function renderUpd(){
+  const sh=data.find(s=>s.id===sel),u=$('upd');
+  if(!sh){u.innerHTML=`<div class="placeholder"><div class="ic" style="margin:0 auto 12px">${svg(1,20)}</div><b style="color:var(--ink);display:block;font-size:17px">Select a shipment</b>Choose a shipment from the list to post a status update.</div>`;return}
+  const c=cur(sh);
+  u.innerHTML=`<div class="ptop"><h3>Update ${esc(sh.id)}</h3>${chip(c)}</div>
+   <div class="dsum"><div class="r"><span>Route</span><span>${esc(sh.from)} → ${esc(sh.to)}</span></div><div class="r"><span>Receiver</span><span>${esc(sh.recv)}</span></div><div class="r"><span>Notify</span><span>${esc(sh.email)}</span></div></div>
+   <form id="uf">
+    <label for="uStatus">New status</label><select class="in" id="uStatus">${STEPS.map((s,i)=>`<option value="${i}" ${i===Math.min(c+1,5)?'selected':''}>${s}</option>`).join('')}</select>
+    <div class="two"><div><label for="uLoc">Location</label><input class="in" id="uLoc" required placeholder="e.g. Tema Port"></div><div><label for="uTime">Date &amp; time</label><input class="in" id="uTime" type="datetime-local" value="${nowLocal()}" required></div></div>
+    <label for="uNote">Note for the customer (optional)</label><textarea class="in" id="uNote" placeholder="e.g. Container discharged, awaiting customs"></textarea>
+    <button class="btn full" type="submit">Post update</button>
+    <button class="ghost full" type="button" id="viewT" style="margin-top:8px">View customer tracking page →</button>
+   </form>`;
+}
+function renderAdmin(){renderKpis();renderTabs();renderList();renderUpd()}
+function route(){
+  const a=location.hash==='#admin';
+  $('track-view').hidden=a;$('admin-view').hidden=!a;
+  $('nt').toggleAttribute('aria-current',!a);$('na').toggleAttribute('aria-current',a);
+  if(a)renderAdmin();else renderSamples();
+  scrollTo(0,0);
+}
+const openM=()=>{$('ov').classList.add('open');setTimeout(()=>$('cSender').focus(),50)};
+const closeM=()=>$('ov').classList.remove('open');
+
+$('sf').addEventListener('submit',e=>{e.preventDefault();show($('q').value);$('q').blur()});
+$('sampleBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('q').value=b.dataset.id;show(b.dataset.id)});
+$('filter').addEventListener('input',renderList);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.k;renderTabs();renderList()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;sel=b.dataset.id;renderList();renderUpd();if(innerWidth<900)$('upd').scrollIntoView({behavior:'smooth',block:'start'})});
+$('upd').addEventListener('submit',e=>{
+  e.preventDefault();const sh=data.find(s=>s.id===sel);if(!sh)return;
+  sh.ups.push({s:+$('uStatus').value,loc:$('uLoc').value.trim(),note:$('uNote').value.trim(),t:$('uTime').value});
+  save();renderAdmin();
+  toast(`Update posted. In the live system, ${sh.email} gets an email alert.`);
+});
+$('upd').addEventListener('click',e=>{if(e.target.id!=='viewT')return;const id=sel;location.hash='#track';$('q').value=id;show(id)});
+$('newBtn').addEventListener('click',openM);
+$('mx').addEventListener('click',closeM);
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+$('cf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const mode=$('cMode').value,id=`DC-${mode==='Air'?'AIR':'SEA'}-${Math.floor(100000+Math.random()*900000)}`;
+  const d=new Date();d.setDate(d.getDate()+(mode==='Air'?7:35));
+  const from=$('cFrom').value.trim();
+  data.unshift({id,mode,from,to:$('cTo').value.trim(),sender:$('cSender').value.trim(),recv:$('cRecv').value.trim(),wt:+$('cWt').value,email:$('cEmail').value.trim(),ref:'',eta:`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,ups:[{s:0,loc:from,note:'Shipment created',t:nowLocal()}]});
+  save();e.target.reset();closeM();sel=id;tab='all';renderAdmin();
+  toast(`Shipment created · Tracking number ${id}`);
+});
+$('reset').addEventListener('click',()=>{data=seed();save();sel=null;tab='all';renderAdmin();toast('Demo data reset')});
+addEventListener('hashchange',route);
+route();show('');
+}
+</script>
+</body>
+</html>
